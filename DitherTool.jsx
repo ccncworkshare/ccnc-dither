@@ -279,17 +279,28 @@ export default function DitherTool() {
       {/* ── HEADER ── */}
       <header style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 36px", borderBottom:B2, background:C.bg }}>
         <div style={{ display:"flex", alignItems:"center" }}>
-          {/* CCNC block logo */}
-          <svg width="116" height="42" viewBox="0 0 116 42" fill="none" style={{ flexShrink:0 }}>
-            <rect x="0"   y="0"  width="25" height="42" fill="#000"/>
-            <rect x="8"   y="9"  width="17" height="24" fill={C.bg}/>
-            <rect x="31"  y="0"  width="25" height="42" fill="#000"/>
-            <rect x="39"  y="9"  width="17" height="24" fill={C.bg}/>
-            <rect x="62"  y="0"  width="8"  height="42" fill="#000"/>
-            <rect x="84"  y="0"  width="8"  height="42" fill="#000"/>
-            <polygon points="62,0 70,0 92,42 84,42" fill="#000"/>
-            <rect x="98"  y="0"  width="18" height="42" fill="#000"/>
-            <rect x="106" y="9"  width="10" height="24" fill={C.bg}/>
+          {/* CCNC logo — rounded-C + N letterforms */}
+          <svg width="152" height="44" viewBox="0 0 152 44" fill="none" style={{ flexShrink:0 }}>
+            <defs>
+              <mask id="jm1">
+                <rect x="0"   y="0" width="34" height="44" rx="9" fill="white"/>
+                <rect x="15"  y="14" width="30" height="16" fill="black"/>
+              </mask>
+              <mask id="jm2">
+                <rect x="38"  y="0" width="34" height="44" rx="9" fill="white"/>
+                <rect x="53"  y="14" width="30" height="16" fill="black"/>
+              </mask>
+              <mask id="jm3">
+                <rect x="114" y="0" width="38" height="44" rx="9" fill="white"/>
+                <rect x="130" y="14" width="30" height="16" fill="black"/>
+              </mask>
+            </defs>
+            <rect x="0"   y="0" width="34" height="44" fill="#000" mask="url(#jm1)"/>
+            <rect x="38"  y="0" width="34" height="44" fill="#000" mask="url(#jm2)"/>
+            <rect x="76"  y="0" width="10" height="44" rx="4" fill="#000"/>
+            <polygon points="76,0 86,0 110,44 100,44" fill="#000"/>
+            <rect x="100" y="0" width="10" height="44" rx="4" fill="#000"/>
+            <rect x="114" y="0" width="38" height="44" fill="#000" mask="url(#jm3)"/>
           </svg>
 
           <div style={{ width:2, height:52, background:C.black, margin:"0 28px", flexShrink:0 }}/>
