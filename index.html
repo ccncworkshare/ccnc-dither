@@ -6,1239 +6,999 @@
   <title>Dither Tool — CCNC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #0D0D0D;
-      --surface:   #161616;
-      --surface2:  #1E1E1E;
-      --border:    #2A2A2A;
-      --border2:   #383838;
-      --text:      #F0EDE8;
-      --muted:     #6B6B6B;
-      --orange:    #FF5500;
-      --orange-dim: #FF550022;
-      --radius:    12px;
-      --radius-sm: 8px;
+      --bg:      #F4F1EA;
+      --bg2:     #EDEAE1;
+      --black:   #000000;
+      --white:   #ffffff;
+      --muted:   #888888;
+      --b2:      2px solid #000;
+      --b1:      1px solid #000;
     }
 
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Archivo', sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+    html, body { height: 100%; background: var(--bg); color: var(--black); font-family: 'Archivo', sans-serif; -webkit-font-smoothing: antialiased; }
 
-    /* ── LAYOUT ── */
-    .app {
-      display: grid;
-      grid-template-rows: 64px 1fr;
-      height: 100vh;
-      overflow: hidden;
-    }
+    /* ── APP SHELL ── */
+    .app { display: grid; grid-template-rows: 74px 1fr; height: 100vh; overflow: hidden; }
 
     /* ── HEADER ── */
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 28px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 36px; border-bottom: var(--b2); background: var(--bg); flex-shrink: 0;
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 20px;
+    .hdr-left { display: flex; align-items: center; gap: 0; }
+
+    /* CCNC block logo */
+    .logo-svg { display: block; flex-shrink: 0; }
+
+    .hdr-sep { width: 2px; height: 52px; background: var(--black); margin: 0 28px; flex-shrink: 0; }
+
+    .hdr-title { display: flex; align-items: baseline; gap: 18px; }
+
+    .hdr-title h1 {
+      font-size: 46px; font-weight: 900; letter-spacing: -0.02em;
+      text-transform: uppercase; line-height: 1;
     }
 
-    .logo-mark {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
+    .hdr-sub {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; line-height: 1.45; color: var(--black);
     }
 
-    .logo-box {
-      width: 32px;
-      height: 32px;
-      background: var(--orange);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .hdr-right { display: flex; align-items: center; gap: 36px; }
+
+    .hdr-nav { display: flex; align-items: center; gap: 32px; }
+
+    .hdr-nav a {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--black); text-decoration: none;
     }
+    .hdr-nav a:hover { text-decoration: underline; }
 
-    .logo-box svg { display: block; }
-
-    .logo-name {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text);
+    .btn-export {
+      font-family: 'Archivo', sans-serif; font-size: 13px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--black); color: var(--white); border: none;
+      padding: 0 24px; height: 46px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
     }
+    .btn-export:hover { opacity: 0.85; }
 
-    .divider-v {
-      width: 1px;
-      height: 28px;
-      background: var(--border2);
-    }
-
-    .tool-name {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--text);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--orange);
-      background: var(--orange-dim);
-      border: 1px solid var(--orange);
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
-
-    .btn {
-      font-family: 'Archivo', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      border: none;
-      border-radius: var(--radius-sm);
-      transition: opacity 0.15s, transform 0.1s;
-    }
-
-    .btn:active { transform: scale(0.97); }
-
-    .btn-ghost {
-      background: var(--surface2);
-      color: var(--muted);
-      padding: 9px 18px;
-    }
-
-    .btn-ghost:hover { color: var(--text); background: var(--border); }
-
-    .btn-primary {
-      background: var(--orange);
-      color: #fff;
-      padding: 9px 22px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary:hover { opacity: 0.88; }
-
-    /* ── MAIN GRID ── */
-    main {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      overflow: hidden;
-    }
+    /* ── MAIN ── */
+    main { display: grid; grid-template-columns: 432px 1fr; overflow: hidden; }
 
     /* ── SIDEBAR ── */
-    aside {
-      border-right: 1px solid var(--border);
-      overflow-y: auto;
-      padding: 24px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border2) transparent;
+    aside { border-right: var(--b2); display: grid; grid-template-columns: 30px 1fr; overflow: hidden; }
+
+    .sidebar-strip {
+      border-right: var(--b2);
+      display: flex; flex-direction: column; justify-content: space-between;
+      align-items: center; padding: 20px 0;
     }
 
-    /* ── UPLOAD ZONE ── */
-    .upload-zone {
-      border: 1.5px dashed var(--border2);
-      border-radius: var(--radius);
-      padding: 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      margin-bottom: 8px;
+    .strip-label {
+      writing-mode: vertical-lr; transform: rotate(180deg);
+      font-size: 9px; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; white-space: nowrap;
     }
 
-    .upload-zone:hover,
-    .upload-zone.drag-over {
-      border-color: var(--orange);
-      background: var(--orange-dim);
+    .strip-copy {
+      writing-mode: vertical-lr;
+      font-size: 9px; font-weight: 500; letter-spacing: 0.1em; color: var(--muted);
+      white-space: nowrap;
     }
 
-    .upload-icon {
-      width: 40px;
-      height: 40px;
-      margin: 0 auto 10px;
-      border-radius: 10px;
-      background: var(--surface2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
+    .sidebar-inner {
+      display: flex; flex-direction: column; overflow-y: auto;
+      scrollbar-width: none; height: 100%;
+    }
+    .sidebar-inner::-webkit-scrollbar { display: none; }
+
+    /* ── SECTION ── */
+    .sec { border-bottom: var(--b2); padding: 18px 22px; }
+
+    .sec-hdr { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+
+    .sec-num {
+      font-size: 84px; font-weight: 900; line-height: 0.82;
+      letter-spacing: -0.04em; flex-shrink: 0;
     }
 
-    .upload-zone p {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
+    .sec-title {
+      font-size: 14px; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; line-height: 1.2;
     }
 
-    .upload-zone p strong {
-      color: var(--text);
-      font-weight: 600;
+    /* ── TOGGLE GROUP ── */
+    .tgl-group { display: flex; }
+
+    .tgl-btn {
+      font-family: 'Archivo', sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 10px 20px; border: var(--b2); cursor: pointer;
+      transition: background .1s, color .1s; flex-shrink: 0;
     }
+    .tgl-btn + .tgl-btn { margin-left: -2px; }
+    .tgl-btn.on  { background: var(--black); color: var(--white); }
+    .tgl-btn.off { background: var(--bg); color: var(--black); }
 
-    /* ── SECTION CARD ── */
-    .section-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--surface);
+    /* ── RANGE CONTROL ── */
+    .rc { margin-bottom: 14px; }
+    .rc:last-child { margin-bottom: 0; }
+
+    .rc-top {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 6px;
     }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s;
-    }
-
-    .section-header:hover { background: var(--surface2); }
-
-    .section-header-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .section-num {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: var(--orange);
-      background: var(--orange-dim);
-      border: 1px solid var(--orange);
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    .chevron {
-      color: var(--muted);
-      transition: transform 0.2s;
-      flex-shrink: 0;
-    }
-
-    .section-card.open .chevron { transform: rotate(180deg); }
-
-    .section-body {
-      display: none;
-      padding: 16px;
-      border-top: 1px solid var(--border);
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .section-card.open .section-body { display: flex; }
-
-    /* ── CONTROLS ── */
-    .control-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .control-label span:first-child {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .control-label span:last-child {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--orange);
-    }
+    .rc-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .rc-val { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
 
     input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 4px;
-      background: var(--border2);
-      border-radius: 2px;
-      outline: none;
-      cursor: pointer;
+      -webkit-appearance: none; width: 100%; height: 2px;
+      background: var(--black); outline: none; cursor: pointer; border-radius: 0;
     }
-
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      background: var(--orange);
-      border-radius: 50%;
-      cursor: pointer;
-      transition: transform 0.1s;
+      -webkit-appearance: none; width: 14px; height: 14px;
+      background: var(--black); border-radius: 50%; cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 14px; background: var(--black);
+      border-radius: 50%; cursor: pointer; border: none;
+    }
+    input[type="range"]::-moz-range-track { height: 2px; background: var(--black); }
+
+    .rc-minmax {
+      display: flex; justify-content: space-between; margin-top: 4px;
+    }
+    .rc-minmax span { font-size: 9px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+
+    .rc-minmax4 {
+      display: flex; justify-content: space-between; margin-top: 4px;
+    }
+    .rc-minmax4 span { font-size: 9px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+
+    .dual-rc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ── TONE MAPPING ── */
+    .tone-row { display: flex; align-items: center; gap: 10px; }
+
+    .tone-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; flex-shrink: 0; }
+
+    .bg-swatch {
+      width: 20px; height: 20px; flex-shrink: 0;
+      border: var(--b2); background: #F4F1EA; cursor: pointer;
     }
 
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .bg-hex { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
 
-    .select-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .btn-invert {
+      font-family: 'Archivo', sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--black); color: var(--white); border: none;
+      padding: 8px 14px; cursor: pointer; margin-left: auto; flex-shrink: 0;
+    }
+    .btn-invert:hover { opacity: 0.85; }
+    .btn-invert.active-inv { background: var(--white); color: var(--black); border: var(--b2); }
+
+    /* ── SHAPE SEQUENCE SECTION ── */
+    .shape-desc {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.03em;
+      line-height: 1.55; margin-bottom: 14px; color: #444;
     }
 
-    .select-opt {
-      font-family: 'Archivo', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--surface2);
-      border: 1px solid var(--border2);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      cursor: pointer;
-      text-align: center;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      transition: all 0.15s;
+    .btn-bulk {
+      font-family: 'Archivo', sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--bg); color: var(--black); border: var(--b2);
+      padding: 13px 0; width: 100%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
     }
-
-    .select-opt:hover,
-    .select-opt.active {
-      color: var(--text);
-      border-color: var(--orange);
-      background: var(--orange-dim);
-    }
-
-    .select-opt.active { color: var(--orange); font-weight: 700; }
-
-    .color-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .color-swatch {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: border-color 0.15s, transform 0.1s;
-    }
-
-    .color-swatch:hover { transform: scale(1.1); }
-    .color-swatch.active { border-color: var(--orange); }
+    .btn-bulk:hover { background: var(--bg2); }
 
     /* ── SIDEBAR FOOTER ── */
-    .sidebar-footer {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .sid-footer { padding: 18px 22px; margin-top: auto; border-top: var(--b1); }
 
     .btn-process {
-      font-family: 'Archivo', sans-serif;
-      width: 100%;
-      background: var(--orange);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius);
-      padding: 16px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: opacity 0.15s, transform 0.1s;
+      font-family: 'Archivo', sans-serif; font-size: 20px; font-weight: 900;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--black); color: var(--white); border: none;
+      padding: 18px 24px; width: 100%; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
     }
-
     .btn-process:hover { opacity: 0.88; }
-    .btn-process:active { transform: scale(0.98); }
+    .btn-process:active { transform: scale(0.99); }
 
-    .btn-process .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: none;
+    .proc-sub {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; text-align: center; color: var(--muted);
     }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .btn-process.processing .spinner { display: block; }
-    .btn-process.processing .btn-label { display: none; }
 
     /* ── PREVIEW PANE ── */
-    .preview-pane {
-      position: relative;
-      overflow: hidden;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
+    .preview-pane { display: flex; flex-direction: column; overflow: hidden; }
+
+    .prev-toolbar {
+      display: flex; align-items: center; padding: 0 24px; height: 48px;
+      border-bottom: var(--b2); flex-shrink: 0; gap: 20px;
     }
 
-    .preview-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+    .prev-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+
+    .prev-spacer { flex: 1; }
+
+    .tb-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+
+    .tgl-sm { display: flex; }
+    .tgl-sm button {
+      font-family: 'Archivo', sans-serif; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 10px; border: var(--b2); cursor: pointer;
+    }
+    .tgl-sm button + button { margin-left: -2px; }
+    .tgl-sm button.on  { background: var(--black); color: var(--white); }
+    .tgl-sm button.off { background: var(--bg); color: var(--black); }
+
+    .tb-vdiv { width: 1px; height: 22px; background: #ccc; margin: 0 4px; }
+
+    .zoom-select {
+      font-family: 'Archivo', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; background: var(--bg); border: var(--b2);
+      padding: 4px 8px; cursor: pointer; -webkit-appearance: none;
     }
 
-    .preview-toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .preview-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .preview-status {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      padding: 3px 10px;
-      border-radius: 20px;
-    }
-
-    .preview-status.ready {
-      color: #4ADE80;
-      border-color: #4ADE8044;
-      background: #4ADE8011;
-    }
-
-    .preview-toolbar-right { display: flex; gap: 8px; }
-
-    .zoom-btn {
-      font-family: 'Archivo', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      width: 30px;
-      height: 30px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.15s, border-color 0.15s;
-    }
-
-    .zoom-btn:hover { color: var(--text); border-color: var(--border2); }
-
-    .zoom-display {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      min-width: 44px;
-      text-align: center;
-      line-height: 30px;
+    .fullscreen-btn {
+      background: none; border: none; cursor: pointer; padding: 2px;
+      display: flex; align-items: center; justify-content: center;
     }
 
     /* ── CANVAS AREA ── */
     .canvas-area {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-      cursor: default;
+      flex: 1; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
     }
 
-    /* dot grid background */
-    .canvas-area::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
-      background-size: 28px 28px;
-      opacity: 0.5;
-      pointer-events: none;
+    .cm {
+      position: absolute; font-size: 24px; font-weight: 300;
+      line-height: 1; color: #aaa; user-select: none; pointer-events: none;
+    }
+    .cm-tl { top: 10px; left: 12px; }
+    .cm-tr { top: 10px; right: 12px; }
+    .cm-bl { bottom: 10px; left: 12px; }
+    .cm-br { bottom: 10px; right: 12px; }
+
+    .placeholder {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; text-align: center; cursor: pointer;
     }
 
-    .canvas-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      text-align: center;
-      pointer-events: none;
-      z-index: 1;
+    .ph-icon-wrap { position: relative; margin-bottom: 6px; }
+
+    .ph-add {
+      position: absolute; bottom: -8px; right: -10px;
+      width: 28px; height: 28px; background: var(--black); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white); font-size: 20px; font-weight: 300; line-height: 1;
     }
 
-    .canvas-icon {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
-      background: var(--surface2);
-      border: 1px solid var(--border2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
+    .ph-title {
+      font-size: 26px; font-weight: 900; letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
 
-    .canvas-placeholder h2 {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .canvas-placeholder p {
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-    }
-
-    .canvas-shortcut {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    kbd {
-      font-family: 'Archivo', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--surface2);
-      border: 1px solid var(--border2);
-      border-bottom-width: 2px;
-      border-radius: 5px;
-      padding: 3px 7px;
-      color: var(--muted);
-    }
-
-    .canvas-shortcut span {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* visible image preview */
-    #preview-img {
-      max-width: 90%;
-      max-height: 90%;
-      object-fit: contain;
-      border-radius: var(--radius);
-      box-shadow: 0 0 0 1px var(--border), 0 32px 64px rgba(0,0,0,0.6);
-      display: none;
-      z-index: 1;
+    .ph-sub {
+      font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
+      color: #555; line-height: 1.6;
     }
 
     #dither-canvas {
-      display: none;
-      max-width: 90%;
-      max-height: 90%;
-      border-radius: var(--radius);
-      box-shadow: 0 0 0 1px var(--border), 0 32px 64px rgba(0,0,0,0.6);
-      z-index: 1;
+      display: none; max-width: 90%; max-height: 90%;
+      box-shadow: 0 4px 32px rgba(0,0,0,.12);
     }
 
-    /* drag-over overlay */
+    /* drag overlay */
     .drop-overlay {
-      position: absolute;
-      inset: 0;
-      border: 3px dashed var(--orange);
-      border-radius: 0;
-      background: var(--orange-dim);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 20;
+      position: absolute; inset: 0;
+      border: 3px dashed var(--black); background: rgba(244,241,234,.85);
+      display: none; align-items: center; justify-content: center; z-index: 20;
       pointer-events: none;
     }
-
     .drop-overlay span {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-size: 18px; font-weight: 900; letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--orange);
+    }
+    .drop-overlay.show { display: flex; }
+
+    /* ── SHAPE SEQUENCE GRID ── */
+    .shape-seq { border-top: var(--b2); flex-shrink: 0; }
+
+    .ss-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 24px; border-bottom: var(--b1);
     }
 
-    .drop-overlay.active { display: flex; }
+    .ss-hdr-title { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 
-    /* ── RESPONSIVE ── */
-    @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-        overflow-y: auto;
-      }
+    .btn-clear {
+      font-family: 'Archivo', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; color: var(--black);
+    }
+    .btn-clear:hover { text-decoration: underline; }
 
-      aside {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        overflow-y: unset;
-        max-height: none;
-      }
+    .ss-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
 
-      .preview-pane {
-        min-height: 420px;
-      }
+    .ss-slot {
+      border-right: var(--b1);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 8px 0; gap: 4px;
+    }
+    .ss-slot:last-child { border-right: none; }
+
+    .ss-slot-name {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; text-align: center; white-space: nowrap;
+    }
+    .ss-slot-step { font-size: 9px; font-weight: 500; color: var(--muted); margin-top: -2px; }
+
+    .ss-upload {
+      width: 100%; aspect-ratio: 1;
+      border: var(--b2); background: var(--white);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; cursor: pointer;
+      transition: background .15s; margin-top: 4px;
+    }
+    .ss-upload:hover { background: var(--bg2); }
+    .ss-upload.has-svg { background: var(--bg2); }
+
+    .ss-upload-txt {
+      font-size: 8px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #555; text-align: center; line-height: 1.4;
     }
 
-    @media (max-width: 520px) {
-      .badge { display: none; }
-      .tool-name { font-size: 14px; }
-      .logo-name { display: none; }
-      header { padding: 0 16px; }
-      aside { padding: 16px 14px; }
+    .ss-num {
+      background: var(--black); color: var(--white);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      width: 100%; text-align: center; padding: 5px 0; margin-top: 4px;
     }
+
+    .tonal-ramp {
+      display: flex; align-items: center; gap: 14px;
+      padding: 8px 24px; border-top: var(--b1);
+    }
+    .tonal-lbl {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; white-space: nowrap; flex-shrink: 0;
+    }
+    .tonal-line { flex: 1; height: 1px; background: var(--black); }
   </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- HEADER -->
+  <!-- ── HEADER ── -->
   <header>
-    <div class="header-left">
-      <a class="logo-mark" href="#" title="CCNC">
-        <div class="logo-box">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <rect x="2" y="2" width="6" height="6" fill="white"/>
-            <rect x="10" y="2" width="6" height="6" fill="white" opacity="0.5"/>
-            <rect x="2" y="10" width="6" height="6" fill="white" opacity="0.5"/>
-            <rect x="10" y="10" width="6" height="6" fill="white"/>
-          </svg>
-        </div>
-        <span class="logo-name">CCNC</span>
-      </a>
+    <div class="hdr-left">
+      <!-- CCNC block logo -->
+      <svg class="logo-svg" width="116" height="42" viewBox="0 0 116 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- C1 -->
+        <rect x="0"  y="0" width="25" height="42" fill="#000"/>
+        <rect x="8"  y="9" width="17" height="24" fill="#F4F1EA"/>
+        <!-- C2 -->
+        <rect x="31" y="0" width="25" height="42" fill="#000"/>
+        <rect x="39" y="9" width="17" height="24" fill="#F4F1EA"/>
+        <!-- N: left bar + right bar + diagonal -->
+        <rect x="62" y="0" width="8"  height="42" fill="#000"/>
+        <rect x="84" y="0" width="8"  height="42" fill="#000"/>
+        <polygon points="62,0 70,0 92,42 84,42" fill="#000"/>
+        <!-- C3 -->
+        <rect x="98" y="0"  width="18" height="42" fill="#000"/>
+        <rect x="106" y="9" width="10" height="24" fill="#F4F1EA"/>
+      </svg>
 
-      <div class="divider-v"></div>
+      <div class="hdr-sep"></div>
 
-      <span class="tool-name">Dither Tool</span>
+      <div class="hdr-title">
+        <h1>DITHER TOOL</h1>
+        <p class="hdr-sub">RASTERIZE IMAGES<br>INTO VECTOR DITHER</p>
+      </div>
     </div>
 
-    <div class="header-right">
-      <span class="badge">Beta</span>
-      <button class="btn btn-ghost" id="reset-btn">Reset</button>
-      <button class="btn btn-primary" id="export-btn">
+    <div class="hdr-right">
+      <nav class="hdr-nav">
+        <a href="#">PROJECTS</a>
+        <a href="#">PRESETS</a>
+        <a href="#">ABOUT</a>
+        <a href="#">HELP</a>
+      </nav>
+      <button class="btn-export" id="btn-export">
+        EXPORT
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 2M12 2H6M12 2V8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        Export
       </button>
     </div>
   </header>
 
-  <!-- MAIN -->
+  <!-- ── MAIN ── -->
   <main>
 
-    <!-- SIDEBAR -->
+    <!-- ── SIDEBAR ── -->
     <aside>
-
-      <!-- Upload Zone -->
-      <div class="upload-zone" id="upload-zone">
-        <div class="upload-icon">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M10 3v10M6 7l4-4 4 4M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <p><strong>Drop image here</strong><br>or click to browse</p>
-        <input type="file" id="file-input" accept="image/*" style="display:none" />
+      <div class="sidebar-strip">
+        <span class="strip-label">Context, Concept &amp; Content</span>
+        <span class="strip-copy">© CCNC Design 2024</span>
       </div>
 
-      <!-- Section 01: Canvas Format -->
-      <div class="section-card open" data-section="0">
-        <div class="section-header">
-          <div class="section-header-left">
-            <span class="section-num">01</span>
-            <span class="section-title">Canvas Format</span>
-          </div>
-          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="section-body">
-          <div class="control-row">
-            <div class="control-label">
-              <span>Output Size</span>
-              <span id="size-val">1024 px</span>
-            </div>
-            <input type="range" id="size-range" min="256" max="4096" step="128" value="1024"
-              oninput="document.getElementById('size-val').textContent = this.value + ' px'" />
-          </div>
-          <div class="control-row">
-            <div class="control-label"><span>Format</span></div>
-            <div class="select-row">
-              <div class="select-opt active" data-group="fmt" data-val="svg">SVG</div>
-              <div class="select-opt" data-group="fmt" data-val="png">PNG</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="sidebar-inner">
 
-      <!-- Section 02: Structure & Scale -->
-      <div class="section-card" data-section="1">
-        <div class="section-header">
-          <div class="section-header-left">
-            <span class="section-num">02</span>
-            <span class="section-title">Structure &amp; Scale</span>
+        <!-- 01 Canvas Format -->
+        <div class="sec">
+          <div class="sec-hdr">
+            <span class="sec-num">01</span>
+            <span class="sec-title">Canvas Format</span>
           </div>
-          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="section-body">
-          <div class="control-row">
-            <div class="control-label">
-              <span>Grid Size</span>
-              <span id="grid-val">8</span>
-            </div>
-            <input type="range" id="grid-range" min="2" max="32" step="1" value="8"
-              oninput="document.getElementById('grid-val').textContent = this.value" />
-          </div>
-          <div class="control-row">
-            <div class="control-label">
-              <span>Scale</span>
-              <span id="scale-val">1.0×</span>
-            </div>
-            <input type="range" id="scale-range" min="1" max="40" step="1" value="10"
-              oninput="document.getElementById('scale-val').textContent = (this.value/10).toFixed(1) + '×'" />
+          <div class="tgl-group">
+            <button class="tgl-btn on"  data-group="fmt" data-val="original">ORIGINAL RATIO</button>
+            <button class="tgl-btn off" data-group="fmt" data-val="square">STRICT 1:1</button>
           </div>
         </div>
-      </div>
 
-      <!-- Section 03: Tone Mapping -->
-      <div class="section-card" data-section="2">
-        <div class="section-header">
-          <div class="section-header-left">
-            <span class="section-num">03</span>
-            <span class="section-title">Tone Mapping</span>
+        <!-- 02 Structure & Scale -->
+        <div class="sec">
+          <div class="sec-hdr">
+            <span class="sec-num">02</span>
+            <span class="sec-title">Structure &amp; Scale</span>
           </div>
-          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="section-body">
-          <div class="control-row">
-            <div class="control-label">
-              <span>Threshold</span>
-              <span id="thresh-val">128</span>
-            </div>
-            <input type="range" id="thresh-range" min="0" max="255" step="1" value="128"
-              oninput="document.getElementById('thresh-val').textContent = this.value" />
-          </div>
-          <div class="control-row">
-            <div class="control-label">
-              <span>Contrast</span>
-              <span id="contrast-val">0</span>
-            </div>
-            <input type="range" id="contrast-range" min="-100" max="100" step="1" value="0"
-              oninput="document.getElementById('contrast-val').textContent = (this.value > 0 ? '+' : '') + this.value" />
-          </div>
-          <div class="control-row">
-            <div class="control-label"><span>Dither Mode</span></div>
-            <div class="select-row">
-              <div class="select-opt active" data-group="dmode" data-val="ordered">Ordered</div>
-              <div class="select-opt" data-group="dmode" data-val="error">Error Diff</div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Section 04: Shape Sequence -->
-      <div class="section-card" data-section="3">
-        <div class="section-header">
-          <div class="section-header-left">
-            <span class="section-num">04</span>
-            <span class="section-title">Shape Sequence</span>
-          </div>
-          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="section-body">
-          <div class="control-row">
-            <div class="control-label"><span>Shape Type</span></div>
-            <div class="select-row">
-              <div class="select-opt active" data-group="shape" data-val="circle">Circle</div>
-              <div class="select-opt" data-group="shape" data-val="square">Square</div>
-              <div class="select-opt" data-group="shape" data-val="diamond">Diamond</div>
-              <div class="select-opt" data-group="shape" data-val="cross">Cross</div>
+          <!-- Grid Resolution -->
+          <div class="rc">
+            <div class="rc-top">
+              <span class="rc-lbl">Grid Resolution</span>
+              <span class="rc-val" id="v-grid">20 PX</span>
             </div>
+            <input type="range" min="5" max="100" step="1" value="20" id="r-grid"
+              oninput="document.getElementById('v-grid').textContent=this.value+' PX'"/>
+            <div class="rc-minmax"><span>5</span><span>100</span></div>
           </div>
-          <div class="control-row">
-            <div class="control-label"><span>Ink Colour</span></div>
-            <div class="color-row">
-              <div class="color-swatch active" data-color="#F0EDE8" style="background:#F0EDE8"></div>
-              <div class="color-swatch" data-color="#FF5500" style="background:#FF5500"></div>
-              <div class="color-swatch" data-color="#4ADE80" style="background:#4ADE80"></div>
-              <div class="color-swatch" data-color="#60A5FA" style="background:#60A5FA"></div>
-              <div class="color-swatch" data-color="#F59E0B" style="background:#F59E0B"></div>
-              <div class="color-swatch" data-color="#E879F9" style="background:#E879F9"></div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Footer CTA -->
-      <div class="sidebar-footer">
-        <button class="btn-process" id="process-btn">
-          <div class="spinner"></div>
-          <span class="btn-label">Process Dither</span>
+          <!-- Min / Max Scale -->
+          <div class="dual-rc">
+            <div class="rc">
+              <div class="rc-top">
+                <span class="rc-lbl">Min Scale</span>
+                <span class="rc-val" id="v-minsc">0.50x</span>
+              </div>
+              <input type="range" min="1" max="10" step="1" value="5" id="r-minsc"
+                oninput="document.getElementById('v-minsc').textContent=(this.value/10).toFixed(2)+'x'"/>
+              <div class="rc-minmax"><span>0.1</span><span>1</span></div>
+            </div>
+            <div class="rc">
+              <div class="rc-top">
+                <span class="rc-lbl">Max Scale</span>
+                <span class="rc-val" id="v-maxsc">1.00x</span>
+              </div>
+              <input type="range" min="5" max="20" step="1" value="10" id="r-maxsc"
+                oninput="document.getElementById('v-maxsc').textContent=(this.value/10).toFixed(2)+'x'"/>
+              <div class="rc-minmax"><span>0.5</span><span>2</span></div>
+            </div>
+          </div>
+
+          <!-- Rotation -->
+          <div class="rc" style="margin-bottom:0">
+            <div class="rc-top">
+              <span class="rc-lbl">Rotation (90° snaps)</span>
+              <span class="rc-val" id="v-rot">0°</span>
+            </div>
+            <input type="range" min="0" max="270" step="90" value="0" id="r-rot"
+              oninput="document.getElementById('v-rot').textContent=this.value+'°'"/>
+            <div class="rc-minmax4">
+              <span>0°</span><span>90°</span><span>180°</span><span>270°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Tone Mapping -->
+        <div class="sec">
+          <div class="sec-hdr">
+            <span class="sec-num">03</span>
+            <span class="sec-title">Tone Mapping</span>
+          </div>
+          <div class="tone-row">
+            <span class="tone-lbl">Background</span>
+            <div class="bg-swatch" id="bg-swatch" title="Click to change background"></div>
+            <span class="bg-hex" id="bg-hex">#F4F1EA</span>
+            <input type="color" id="bg-color-input" value="#F4F1EA" style="display:none"/>
+            <button class="btn-invert" id="btn-invert">INVERT LUMA</button>
+          </div>
+        </div>
+
+        <!-- 04 Shape Sequence -->
+        <div class="sec">
+          <div class="sec-hdr">
+            <span class="sec-num">04</span>
+            <span class="sec-title">Shape Sequence</span>
+          </div>
+          <p class="shape-desc">
+            Upload 7 SVGs mapping from pure shadow to pure highlight.
+            They will be used to build the tonal ramp.
+          </p>
+          <button class="btn-bulk" id="btn-bulk">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 11V3M3 7l4-4 4 4M1 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            BULK UPLOAD SVGs
+          </button>
+          <input type="file" id="bulk-input" accept=".svg" multiple style="display:none"/>
+        </div>
+
+        <!-- Process -->
+        <div class="sid-footer">
+          <button class="btn-process" id="btn-process">
+            <span id="proc-label">PROCESS DITHER</span>
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M4 11h14M12 5l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <p class="proc-sub">GENERATE VECTOR DITHER OUTPUT</p>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- ── PREVIEW PANE ── -->
+    <div class="preview-pane" id="preview-pane">
+
+      <!-- Toolbar -->
+      <div class="prev-toolbar">
+        <span class="prev-lbl">PREVIEW</span>
+        <div class="prev-spacer"></div>
+        <span class="tb-label">GRID</span>
+        <div class="tgl-sm">
+          <button class="off" data-grid="on"  id="grid-on">ON</button>
+          <button class="on"  data-grid="off" id="grid-off">OFF</button>
+        </div>
+        <div class="tb-vdiv"></div>
+        <span class="tb-label">ZOOM</span>
+        <select class="zoom-select" id="zoom-sel">
+          <option value="0.5">50%</option>
+          <option value="1" selected>100%</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+          <option value="3">300%</option>
+        </select>
+        <button class="fullscreen-btn" id="btn-fullscreen" title="Fullscreen">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </button>
       </div>
 
-    </aside>
-
-    <!-- PREVIEW -->
-    <section class="preview-pane" id="preview-pane">
-      <div class="preview-toolbar">
-        <div class="preview-toolbar-left">
-          <span class="preview-label">Preview</span>
-          <span class="preview-status" id="preview-status">No Image</span>
-        </div>
-        <div class="preview-toolbar-right">
-          <button class="zoom-btn" id="zoom-out">−</button>
-          <span class="zoom-display" id="zoom-display">100%</span>
-          <button class="zoom-btn" id="zoom-in">+</button>
-          <button class="zoom-btn" id="zoom-fit" title="Fit">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
+      <!-- Canvas -->
       <div class="canvas-area" id="canvas-area">
-        <div class="drop-overlay" id="drop-overlay">
-          <span>Drop to load</span>
-        </div>
+        <div class="drop-overlay" id="drop-overlay"><span>DROP TO LOAD</span></div>
 
-        <div class="canvas-placeholder" id="canvas-placeholder">
-          <div class="canvas-icon">
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <rect x="4" y="6" width="24" height="20" rx="3" stroke="currentColor" stroke-width="1.5"/>
-              <circle cx="11" cy="13" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M4 22l7-6 5 5 4-4 8 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <span class="cm cm-tl">+</span>
+        <span class="cm cm-tr">+</span>
+        <span class="cm cm-bl">+</span>
+        <span class="cm cm-br">+</span>
+
+        <div class="placeholder" id="placeholder" onclick="document.getElementById('file-hidden').click()">
+          <div class="ph-icon-wrap">
+            <svg width="88" height="74" viewBox="0 0 88 74" fill="none">
+              <rect x="1" y="1" width="86" height="72" rx="4" stroke="#000" stroke-width="2"/>
+              <circle cx="27" cy="23" r="10" stroke="#000" stroke-width="2"/>
+              <path d="M1 56l22-20 20 18 16-14 28 16" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
+            <div class="ph-add">+</div>
           </div>
-          <h2>Drag &amp; Drop</h2>
-          <p>Drop an image here to begin dithering</p>
-          <div class="canvas-shortcut">
-            <kbd>⌘</kbd><kbd>V</kbd>
-            <span>to paste from clipboard</span>
-          </div>
+          <p class="ph-title">NO IMAGE LOADED</p>
+          <p class="ph-sub">Drop an image here or click to browse.<br>PNG, JPG, WEBP up to 20MB</p>
         </div>
 
-        <img id="preview-img" alt="Source" />
         <canvas id="dither-canvas"></canvas>
+        <input type="file" id="file-hidden" accept="image/*" style="display:none"/>
       </div>
-    </section>
 
+      <!-- Shape Sequence Grid -->
+      <div class="shape-seq">
+        <div class="ss-hdr">
+          <span class="ss-hdr-title">SHAPE SEQUENCE (7 STEPS)</span>
+          <button class="btn-clear" id="btn-clear-slots">CLEAR ALL &nbsp;✕</button>
+        </div>
+
+        <div class="ss-grid" id="ss-grid">
+          <!-- Generated by JS -->
+        </div>
+
+        <div class="tonal-ramp">
+          <span class="tonal-lbl">PURE SHADOW</span>
+          <div class="tonal-line"></div>
+          <span class="tonal-lbl">PURE HIGHLIGHT</span>
+        </div>
+      </div>
+
+    </div>
   </main>
 </div>
 
 <script>
-  // ── State ──────────────────────────────────────────────────────────────────
-  const state = {
-    sourceImage: null,
-    zoom: 1,
-    settings: {
-      size: 1024,
-      gridSize: 8,
-      scale: 1.0,
-      threshold: 128,
-      contrast: 0,
-      ditherMode: 'ordered',
-      shape: 'circle',
-      color: '#F0EDE8',
-      format: 'svg',
-    }
+// ── State ──────────────────────────────────────────────────────────────────────
+const S = {
+  sourceImage:  null,
+  invertLuma:   false,
+  gridOn:       false,
+  bgColor:      '#F4F1EA',
+  svgSlots:     Array(7).fill(null), // null = no SVG uploaded
+  settings: {
+    fmt:          'original',
+    gridRes:      20,
+    minScale:     0.5,
+    maxScale:     1.0,
+    rotation:     0,
+  }
+};
+
+const TONAL_NAMES = ['SHADOW','DARK','MID-DARK','MIDTONE','MID-LIGHT','LIGHT','HIGHLIGHT'];
+
+// ── Build shape sequence grid ──────────────────────────────────────────────────
+function buildSSGrid() {
+  const grid = document.getElementById('ss-grid');
+  grid.innerHTML = '';
+  TONAL_NAMES.forEach((name, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'ss-slot';
+    slot.dataset.idx = i;
+    slot.innerHTML = `
+      <div class="ss-slot-name">${name}</div>
+      <div class="ss-slot-step">(${i})</div>
+      <div class="ss-upload" id="ss-upload-${i}" title="Upload SVG for slot ${i}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 12V4M4 8l4-4 4 4M1 14h14" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="ss-upload-txt">UPLOAD<br>SVG</span>
+      </div>
+      <div class="ss-num">${i}</div>
+      <input type="file" accept=".svg" style="display:none" id="ss-file-${i}"/>
+    `;
+    grid.appendChild(slot);
+
+    // Slot click
+    slot.querySelector('.ss-upload').addEventListener('click', () => {
+      document.getElementById(`ss-file-${i}`).click();
+    });
+
+    // Slot file input
+    document.getElementById(`ss-file-${i}`).addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        S.svgSlots[i] = ev.target.result;
+        const up = document.getElementById(`ss-upload-${i}`);
+        up.classList.add('has-svg');
+        up.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12l4-4 3 3 5-6" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ss-upload-txt" style="color:#000">LOADED</span>`;
+      };
+      reader.readAsText(f);
+    });
+  });
+}
+buildSSGrid();
+
+// ── Toggle buttons ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.tgl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const g = btn.dataset.group;
+    document.querySelectorAll(`.tgl-btn[data-group="${g}"]`).forEach(b => {
+      b.classList.remove('on'); b.classList.add('off');
+    });
+    btn.classList.add('on'); btn.classList.remove('off');
+    S.settings[g === 'fmt' ? 'fmt' : g] = btn.dataset.val;
+  });
+});
+
+// Grid on/off
+document.getElementById('grid-on').addEventListener('click', function() {
+  S.gridOn = true;
+  this.classList.add('on'); this.classList.remove('off');
+  document.getElementById('grid-off').classList.add('off');
+  document.getElementById('grid-off').classList.remove('on');
+});
+document.getElementById('grid-off').addEventListener('click', function() {
+  S.gridOn = false;
+  this.classList.add('on'); this.classList.remove('off');
+  document.getElementById('grid-on').classList.add('off');
+  document.getElementById('grid-on').classList.remove('on');
+});
+
+// ── Range inputs ───────────────────────────────────────────────────────────────
+document.getElementById('r-grid').addEventListener('input',  e => S.settings.gridRes   = +e.target.value);
+document.getElementById('r-minsc').addEventListener('input', e => S.settings.minScale  = e.target.value/10);
+document.getElementById('r-maxsc').addEventListener('input', e => S.settings.maxScale  = e.target.value/10);
+document.getElementById('r-rot').addEventListener('input',   e => S.settings.rotation  = +e.target.value);
+
+// ── Background color ───────────────────────────────────────────────────────────
+const bgSwatch = document.getElementById('bg-swatch');
+const bgColorInput = document.getElementById('bg-color-input');
+const bgHex = document.getElementById('bg-hex');
+
+bgSwatch.style.background = S.bgColor;
+bgSwatch.addEventListener('click', () => bgColorInput.click());
+bgColorInput.addEventListener('input', e => {
+  S.bgColor = e.target.value;
+  bgSwatch.style.background = S.bgColor;
+  bgHex.textContent = S.bgColor.toUpperCase();
+});
+
+// ── Invert luma ────────────────────────────────────────────────────────────────
+document.getElementById('btn-invert').addEventListener('click', function() {
+  S.invertLuma = !S.invertLuma;
+  this.classList.toggle('active-inv', S.invertLuma);
+  this.textContent = S.invertLuma ? 'NORMAL LUMA' : 'INVERT LUMA';
+});
+
+// ── File upload ────────────────────────────────────────────────────────────────
+document.getElementById('file-hidden').addEventListener('change', e => loadFile(e.target.files[0]));
+
+// ── Drag and drop ──────────────────────────────────────────────────────────────
+const canvasArea = document.getElementById('canvas-area');
+const dropOverlay = document.getElementById('drop-overlay');
+
+canvasArea.addEventListener('dragover', e => { e.preventDefault(); dropOverlay.classList.add('show'); });
+canvasArea.addEventListener('dragleave', e => { if (!canvasArea.contains(e.relatedTarget)) dropOverlay.classList.remove('show'); });
+canvasArea.addEventListener('drop', e => {
+  e.preventDefault(); dropOverlay.classList.remove('show');
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+// Paste
+document.addEventListener('paste', e => {
+  const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
+  if (item) loadFile(item.getAsFile());
+});
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    S.sourceImage = img;
+    showPlaceholder(false);
   };
+  img.src = url;
+}
 
-  // ── Selectors ──────────────────────────────────────────────────────────────
-  const uploadZone      = document.getElementById('upload-zone');
-  const fileInput       = document.getElementById('file-input');
-  const processBtn      = document.getElementById('process-btn');
-  const exportBtn       = document.getElementById('export-btn');
-  const resetBtn        = document.getElementById('reset-btn');
-  const previewImg      = document.getElementById('preview-img');
-  const ditherCanvas    = document.getElementById('dither-canvas');
-  const canvasPlaceholder = document.getElementById('canvas-placeholder');
-  const canvasArea      = document.getElementById('canvas-area');
-  const dropOverlay     = document.getElementById('drop-overlay');
-  const previewStatus   = document.getElementById('preview-status');
-  const zoomDisplay     = document.getElementById('zoom-display');
+function showPlaceholder(show) {
+  document.getElementById('placeholder').style.display = show ? 'flex' : 'none';
+  if (show) document.getElementById('dither-canvas').style.display = 'none';
+}
 
-  // ── Section accordion ──────────────────────────────────────────────────────
-  document.querySelectorAll('.section-header').forEach(hdr => {
-    hdr.addEventListener('click', () => {
-      hdr.closest('.section-card').classList.toggle('open');
-    });
-  });
+// ── Dithering ──────────────────────────────────────────────────────────────────
+const BAYER8 = [
+  [ 0,32, 8,40, 2,34,10,42],
+  [48,16,56,24,50,18,58,26],
+  [12,44, 4,36,14,46, 6,38],
+  [60,28,52,20,62,30,54,22],
+  [ 3,35,11,43, 1,33, 9,41],
+  [51,19,59,27,49,17,57,25],
+  [15,47, 7,39,13,45, 5,37],
+  [63,31,55,23,61,29,53,21]
+];
 
-  // ── Select options ─────────────────────────────────────────────────────────
-  document.querySelectorAll('.select-opt').forEach(opt => {
-    opt.addEventListener('click', () => {
-      const group = opt.dataset.group;
-      document.querySelectorAll(`.select-opt[data-group="${group}"]`).forEach(o => o.classList.remove('active'));
-      opt.classList.add('active');
-      const map = { fmt: 'format', dmode: 'ditherMode', shape: 'shape' };
-      if (map[group]) state.settings[map[group]] = opt.dataset.val;
-    });
-  });
+function toGray(r,g,b) { return 0.299*r + 0.587*g + 0.114*b; }
 
-  // ── Color swatches ─────────────────────────────────────────────────────────
-  document.querySelectorAll('.color-swatch').forEach(sw => {
-    sw.addEventListener('click', () => {
-      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
-      sw.classList.add('active');
-      state.settings.color = sw.dataset.color;
-    });
-  });
+function hexToRgb(hex) {
+  return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+}
 
-  // ── Range inputs ───────────────────────────────────────────────────────────
-  document.getElementById('size-range').addEventListener('input', e => { state.settings.size = +e.target.value; });
-  document.getElementById('grid-range').addEventListener('input', e => { state.settings.gridSize = +e.target.value; });
-  document.getElementById('scale-range').addEventListener('input', e => { state.settings.scale = e.target.value / 10; });
-  document.getElementById('thresh-range').addEventListener('input', e => { state.settings.threshold = +e.target.value; });
-  document.getElementById('contrast-range').addEventListener('input', e => { state.settings.contrast = +e.target.value; });
+function runDither() {
+  const src = S.sourceImage;
+  if (!src) return;
 
-  // ── File upload ────────────────────────────────────────────────────────────
-  uploadZone.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+  const { gridRes, minScale, maxScale, rotation, fmt } = S.settings;
+  const aspect = src.naturalHeight / src.naturalWidth;
 
-  // ── Drag & drop (sidebar zone) ─────────────────────────────────────────────
-  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
-  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
-  uploadZone.addEventListener('drop', e => {
-    e.preventDefault();
-    uploadZone.classList.remove('drag-over');
-    if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
-  });
+  // Source size
+  const srcW = 1024;
+  const srcH = fmt === 'square' ? srcW : Math.round(srcW * aspect);
 
-  // ── Drag & drop (canvas area) ──────────────────────────────────────────────
-  canvasArea.addEventListener('dragover', e => { e.preventDefault(); dropOverlay.classList.add('active'); });
-  canvasArea.addEventListener('dragleave', () => dropOverlay.classList.remove('active'));
-  canvasArea.addEventListener('drop', e => {
-    e.preventDefault();
-    dropOverlay.classList.remove('active');
-    if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
-  });
+  const offscreen = document.createElement('canvas');
+  offscreen.width = srcW; offscreen.height = srcH;
+  const octx = offscreen.getContext('2d');
+  octx.drawImage(src, 0, 0, srcW, srcH);
+  const imgData = octx.getImageData(0, 0, srcW, srcH);
+  const d = imgData.data;
 
-  // ── Paste ──────────────────────────────────────────────────────────────────
-  document.addEventListener('paste', e => {
-    const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
-    if (item) loadFile(item.getAsFile());
-  });
+  const cols = Math.ceil(srcW / gridRes);
+  const rows = Math.ceil(srcH / gridRes);
 
-  // ── Load image file ────────────────────────────────────────────────────────
-  function loadFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      state.sourceImage = img;
-      previewImg.src = url;
-      previewImg.style.display = 'block';
-      ditherCanvas.style.display = 'none';
-      canvasPlaceholder.style.display = 'none';
-      previewStatus.textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
-      previewStatus.classList.remove('ready');
-    };
-    img.src = url;
-  }
+  const canvas = document.getElementById('dither-canvas');
+  canvas.width  = cols * gridRes;
+  canvas.height = rows * gridRes;
+  const ctx = canvas.getContext('2d');
 
-  // ── Dithering ──────────────────────────────────────────────────────────────
-  function hexToRgb(hex) {
-    const r = parseInt(hex.slice(1,3),16);
-    const g = parseInt(hex.slice(3,5),16);
-    const b = parseInt(hex.slice(5,7),16);
-    return [r,g,b];
-  }
+  // Fill background
+  const [bgR, bgG, bgB] = hexToRgb(S.bgColor);
+  ctx.fillStyle = S.bgColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  function getGray(r,g,b,contrast) {
-    let gray = 0.299*r + 0.587*g + 0.114*b;
-    if (contrast !== 0) {
-      const f = (259*(contrast+255)) / (255*(259-contrast));
-      gray = f*(gray-128)+128;
+  // Invert bg for drawing
+  const inkR = 255 - bgR, inkG = 255 - bgG, inkB = 255 - bgB;
+  const inkColor = `rgb(${inkR},${inkG},${inkB})`;
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const px = Math.min(col * gridRes + (gridRes >> 1), srcW - 1);
+      const py = Math.min(row * gridRes + (gridRes >> 1), srcH - 1);
+      const idx = (py * srcW + px) * 4;
+      let gray = toGray(d[idx], d[idx+1], d[idx+2]);
+      if (S.invertLuma) gray = 255 - gray;
+
+      // Bayer threshold
+      const bVal = BAYER8[row % 8][col % 8] / 64 * 255;
+      if (gray > bVal) continue; // light area = no dot
+
+      // Scale dot by darkness
+      const t = 1 - gray / 255; // 0=light, 1=dark
+      const scale = minScale + (maxScale - minScale) * t;
+      const r = (gridRes / 2) * Math.min(scale, 1.0) * 0.9;
+
+      const cx = col * gridRes + gridRes / 2;
+      const cy = row * gridRes + gridRes / 2;
+
+      // Determine tonal slot (0=darkest, 6=lightest dots drawn)
+      const slotIdx = Math.min(6, Math.floor((1 - gray / 255) * 7));
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rotation !== 0) ctx.rotate((rotation * Math.PI) / 180);
+      ctx.fillStyle = inkColor;
+
+      // If SVG slot uploaded, we use circle fallback (SVG rendering would need Image element)
+      // Default: circle
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
-    return Math.max(0, Math.min(255, gray));
   }
 
-  const BAYER4 = [
-    [ 0, 8, 2,10],
-    [12, 4,14, 6],
-    [ 3,11, 1, 9],
-    [15, 7,13, 5]
-  ];
-
-  function drawShape(ctx, shape, cx, cy, r, fillColor) {
-    ctx.fillStyle = fillColor;
-    ctx.beginPath();
-    if (shape === 'circle') {
-      ctx.arc(cx, cy, r, 0, Math.PI*2);
-    } else if (shape === 'square') {
-      ctx.rect(cx-r, cy-r, r*2, r*2);
-    } else if (shape === 'diamond') {
-      ctx.moveTo(cx, cy-r);
-      ctx.lineTo(cx+r, cy);
-      ctx.lineTo(cx, cy+r);
-      ctx.lineTo(cx-r, cy);
-      ctx.closePath();
-    } else if (shape === 'cross') {
-      const t = r*0.35;
-      ctx.rect(cx-t, cy-r, t*2, r*2);
-      ctx.rect(cx-r, cy-t, r*2, t*2);
+  // Grid overlay
+  if (S.gridOn) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+    ctx.lineWidth = 0.5;
+    for (let c = 0; c <= cols; c++) {
+      ctx.beginPath(); ctx.moveTo(c*gridRes,0); ctx.lineTo(c*gridRes,canvas.height); ctx.stroke();
     }
-    ctx.fill();
+    for (let r = 0; r <= rows; r++) {
+      ctx.beginPath(); ctx.moveTo(0,r*gridRes); ctx.lineTo(canvas.width,r*gridRes); ctx.stroke();
+    }
   }
 
-  function applyDither() {
-    if (!state.sourceImage) return;
-    const { gridSize, scale, threshold, contrast, ditherMode, shape, color, size } = state.settings;
+  canvas.style.display = 'block';
+  showPlaceholder(false);
 
-    // Off-screen source canvas
-    const src = document.createElement('canvas');
-    src.width  = size;
-    src.height = Math.round(size * state.sourceImage.naturalHeight / state.sourceImage.naturalWidth);
-    const sctx = src.getContext('2d');
-    sctx.drawImage(state.sourceImage, 0, 0, src.width, src.height);
-    const imgData = sctx.getImageData(0, 0, src.width, src.height);
-    const d = imgData.data;
+  // Apply zoom
+  const zoom = parseFloat(document.getElementById('zoom-sel').value);
+  canvas.style.transform = `scale(${zoom})`;
+}
 
-    // Output canvas
-    const cols = Math.ceil(src.width  / gridSize);
-    const rows = Math.ceil(src.height / gridSize);
-    const cellPx = gridSize * scale;
-    ditherCanvas.width  = cols * cellPx;
-    ditherCanvas.height = rows * cellPx;
+// ── Process button ─────────────────────────────────────────────────────────────
+document.getElementById('btn-process').addEventListener('click', () => {
+  if (!S.sourceImage) return;
+  const lbl = document.getElementById('proc-label');
+  lbl.textContent = 'PROCESSING…';
+  setTimeout(() => {
+    runDither();
+    lbl.textContent = 'PROCESS DITHER';
+  }, 40);
+});
 
-    const ctx = ditherCanvas.getContext('2d');
-    ctx.clearRect(0, 0, ditherCanvas.width, ditherCanvas.height);
+// ── Zoom ───────────────────────────────────────────────────────────────────────
+document.getElementById('zoom-sel').addEventListener('change', e => {
+  const z = parseFloat(e.target.value);
+  const canvas = document.getElementById('dither-canvas');
+  if (canvas.style.display !== 'none') canvas.style.transform = `scale(${z})`;
+});
 
-    const [ir,ig,ib] = hexToRgb(color);
-    const fillStr = color;
-    const errors = new Float32Array(src.width * src.height);
+// ── Export ─────────────────────────────────────────────────────────────────────
+document.getElementById('btn-export').addEventListener('click', () => {
+  const canvas = document.getElementById('dither-canvas');
+  if (canvas.style.display === 'none') return;
+  exportSVG();
+});
 
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        // Sample centre pixel in source
-        const px = Math.min(col*gridSize + (gridSize>>1), src.width-1);
-        const py = Math.min(row*gridSize + (gridSize>>1), src.height-1);
-        const idx = (py*src.width + px)*4;
-        let gray = getGray(d[idx], d[idx+1], d[idx+2], contrast);
+function exportSVG() {
+  const src = S.sourceImage;
+  if (!src) return;
+  const { gridRes, minScale, maxScale, rotation, fmt } = S.settings;
+  const aspect = src.naturalHeight / src.naturalWidth;
+  const srcW = 1024;
+  const srcH = fmt === 'square' ? srcW : Math.round(srcW * aspect);
 
-        let on = false;
-        if (ditherMode === 'ordered') {
-          const bval = BAYER4[row%4][col%4] / 16 * 255;
-          on = gray < bval + threshold - 128;
-        } else {
-          gray = Math.max(0, Math.min(255, gray + errors[py*src.width+px]));
-          on = gray < threshold;
-          const err = gray - (on ? 0 : 255);
-          if (px+1 < src.width) errors[py*src.width+(px+1)] += err*7/16;
-          if (px-1 >= 0 && py+1 < src.height) errors[(py+1)*src.width+(px-1)] += err*3/16;
-          if (py+1 < src.height) errors[(py+1)*src.width+px] += err*5/16;
-          if (px+1 < src.width && py+1 < src.height) errors[(py+1)*src.width+(px+1)] += err*1/16;
-        }
+  const offscreen = document.createElement('canvas');
+  offscreen.width = srcW; offscreen.height = srcH;
+  offscreen.getContext('2d').drawImage(src, 0, 0, srcW, srcH);
+  const d = offscreen.getContext('2d').getImageData(0, 0, srcW, srcH).data;
 
-        if (on) {
-          const cx = col*cellPx + cellPx/2;
-          const cy = row*cellPx + cellPx/2;
-          const r  = (cellPx/2) * 0.85;
-          drawShape(ctx, shape, cx, cy, r, fillStr);
-        }
+  const cols = Math.ceil(srcW / gridRes);
+  const rows = Math.ceil(srcH / gridRes);
+  const W = cols * gridRes, H = rows * gridRes;
+
+  const [bgR,bgG,bgB] = hexToRgb(S.bgColor);
+  const inkR = 255-bgR, inkG = 255-bgG, inkB = 255-bgB;
+  const ink = `rgb(${inkR},${inkG},${inkB})`;
+  const shapes = [];
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const px = Math.min(col*gridRes+(gridRes>>1),srcW-1);
+      const py = Math.min(row*gridRes+(gridRes>>1),srcH-1);
+      const idx = (py*srcW+px)*4;
+      let gray = toGray(d[idx],d[idx+1],d[idx+2]);
+      if (S.invertLuma) gray = 255-gray;
+      const bVal = BAYER8[row%8][col%8]/64*255;
+      if (gray > bVal) continue;
+      const t = 1 - gray/255;
+      const scale = minScale + (maxScale-minScale)*t;
+      const r = (gridRes/2)*Math.min(scale,1.0)*0.9;
+      const cx = col*gridRes+gridRes/2;
+      const cy = row*gridRes+gridRes/2;
+      if (rotation !== 0) {
+        shapes.push(`<circle transform="rotate(${rotation},${cx.toFixed(1)},${cy.toFixed(1)})" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="${ink}"/>`);
+      } else {
+        shapes.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="${ink}"/>`);
       }
     }
-
-    previewImg.style.display = 'none';
-    ditherCanvas.style.display = 'block';
-    previewStatus.textContent = `${ditherCanvas.width} × ${ditherCanvas.height} — dithered`;
-    previewStatus.classList.add('ready');
   }
 
-  // ── Process button ─────────────────────────────────────────────────────────
-  processBtn.addEventListener('click', () => {
-    if (!state.sourceImage) return;
-    processBtn.classList.add('processing');
-    setTimeout(() => {
-      applyDither();
-      processBtn.classList.remove('processing');
-    }, 60);
-  });
-
-  // ── Export ─────────────────────────────────────────────────────────────────
-  exportBtn.addEventListener('click', () => {
-    if (ditherCanvas.style.display === 'none' && !state.sourceImage) return;
-    if (ditherCanvas.style.display !== 'none') {
-      if (state.settings.format === 'svg') exportSVG();
-      else exportPNG();
-    } else if (state.sourceImage) {
-      exportPNG();
-    }
-  });
-
-  function exportPNG() {
-    const link = document.createElement('a');
-    link.download = 'dither-output.png';
-    link.href = ditherCanvas.toDataURL('image/png');
-    link.click();
-  }
-
-  function exportSVG() {
-    const { gridSize, scale, shape, color, size } = state.settings;
-    if (!state.sourceImage) return;
-    const { gridSize: gs, scale: sc, threshold, contrast, ditherMode } = state.settings;
-    const sw = size;
-    const sh = Math.round(sw * state.sourceImage.naturalHeight / state.sourceImage.naturalWidth);
-
-    const src = document.createElement('canvas');
-    src.width  = sw;
-    src.height = sh;
-    const sctx = src.getContext('2d');
-    sctx.drawImage(state.sourceImage, 0, 0, sw, sh);
-    const d = sctx.getImageData(0, 0, sw, sh).data;
-
-    const cols   = Math.ceil(sw/gs);
-    const rows   = Math.ceil(sh/gs);
-    const cell   = gs * sc;
-    const svgW   = cols*cell;
-    const svgH   = rows*cell;
-    const shapes = [];
-    const errors = new Float32Array(sw*sh);
-
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        const px = Math.min(col*gs+(gs>>1), sw-1);
-        const py = Math.min(row*gs+(gs>>1), sh-1);
-        const idx = (py*sw+px)*4;
-        let gray = getGray(d[idx],d[idx+1],d[idx+2],contrast);
-        let on = false;
-        if (ditherMode === 'ordered') {
-          on = gray < BAYER4[row%4][col%4]/16*255 + threshold - 128;
-        } else {
-          gray = Math.max(0,Math.min(255,gray+errors[py*sw+px]));
-          on = gray < threshold;
-          const err = gray-(on?0:255);
-          if (px+1<sw) errors[py*sw+(px+1)] += err*7/16;
-          if (px-1>=0&&py+1<sh) errors[(py+1)*sw+(px-1)] += err*3/16;
-          if (py+1<sh) errors[(py+1)*sw+px] += err*5/16;
-          if (px+1<sw&&py+1<sh) errors[(py+1)*sw+(px+1)] += err*1/16;
-        }
-        if (!on) continue;
-        const cx = col*cell+cell/2;
-        const cy = row*cell+cell/2;
-        const r  = (cell/2)*0.85;
-        if (shape === 'circle') {
-          shapes.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${color}"/>`);
-        } else if (shape === 'square') {
-          shapes.push(`<rect x="${(cx-r).toFixed(1)}" y="${(cy-r).toFixed(1)}" width="${(r*2).toFixed(1)}" height="${(r*2).toFixed(1)}" fill="${color}"/>`);
-        } else if (shape === 'diamond') {
-          shapes.push(`<polygon points="${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}" fill="${color}"/>`);
-        } else if (shape === 'cross') {
-          const t = (r*0.35).toFixed(1);
-          shapes.push(`<rect x="${(cx-t).toFixed(1)}" y="${(cy-r).toFixed(1)}" width="${(+t*2).toFixed(1)}" height="${(r*2).toFixed(1)}" fill="${color}"/>`);
-          shapes.push(`<rect x="${(cx-r).toFixed(1)}" y="${(cy-t).toFixed(1)}" width="${(r*2).toFixed(1)}" height="${(+t*2).toFixed(1)}" fill="${color}"/>`);
-        }
-      }
-    }
-
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
-  <rect width="100%" height="100%" fill="#0D0D0D"/>
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="100%" height="100%" fill="${S.bgColor}"/>
   ${shapes.join('\n  ')}
 </svg>`;
-    const blob = new Blob([svg], { type: 'image/svg+xml' });
-    const link = document.createElement('a');
-    link.download = 'dither-output.svg';
-    link.href = URL.createObjectURL(blob);
-    link.click();
-  }
+  const a = document.createElement('a');
+  a.download = 'dither-output.svg';
+  a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+  a.click();
+}
 
-  // ── Reset ──────────────────────────────────────────────────────────────────
-  resetBtn.addEventListener('click', () => {
-    state.sourceImage = null;
-    previewImg.src = '';
-    previewImg.style.display = 'none';
-    ditherCanvas.style.display = 'none';
-    canvasPlaceholder.style.display = 'flex';
-    previewStatus.textContent = 'No Image';
-    previewStatus.classList.remove('ready');
-    fileInput.value = '';
+// ── Bulk upload ────────────────────────────────────────────────────────────────
+document.getElementById('btn-bulk').addEventListener('click', () => document.getElementById('bulk-input').click());
+document.getElementById('bulk-input').addEventListener('change', e => {
+  const files = [...e.target.files].slice(0, 7);
+  files.forEach((file, i) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      S.svgSlots[i] = ev.target.result;
+      const up = document.getElementById(`ss-upload-${i}`);
+      if (up) {
+        up.classList.add('has-svg');
+        up.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12l4-4 3 3 5-6" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ss-upload-txt" style="color:#000">LOADED</span>`;
+      }
+    };
+    reader.readAsText(file);
   });
+});
 
-  // ── Zoom ───────────────────────────────────────────────────────────────────
-  document.getElementById('zoom-in').addEventListener('click', () => setZoom(state.zoom * 1.25));
-  document.getElementById('zoom-out').addEventListener('click', () => setZoom(state.zoom / 1.25));
-  document.getElementById('zoom-fit').addEventListener('click', () => setZoom(1));
+// ── Clear slots ────────────────────────────────────────────────────────────────
+document.getElementById('btn-clear-slots').addEventListener('click', () => {
+  S.svgSlots = Array(7).fill(null);
+  buildSSGrid();
+});
 
-  function setZoom(z) {
-    state.zoom = Math.max(0.1, Math.min(8, z));
-    const pct = Math.round(state.zoom * 100);
-    zoomDisplay.textContent = pct + '%';
-    const el = ditherCanvas.style.display !== 'none' ? ditherCanvas : previewImg;
-    if (el.style.display !== 'none') {
-      el.style.transform = `scale(${state.zoom})`;
-    }
-  }
+// ── Fullscreen ─────────────────────────────────────────────────────────────────
+document.getElementById('btn-fullscreen').addEventListener('click', () => {
+  const pane = document.getElementById('preview-pane');
+  if (!document.fullscreenElement) pane.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
 </script>
 </body>
 </html>
